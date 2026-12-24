@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OfferLens: check an internship offer</title>
+<style>
+  :root { --ink:#14363D; --bg:#f6f8f8; --low:#2e7d32; --med:#b26a00; --high:#c62828; }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.5 system-ui, sans-serif; margin:0; background:var(--bg); color:var(--ink); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  textarea { width:100%; min-height:220px; padding:12px; font:inherit; border:1px solid #9bb; border-radius:8px; }
+  button { margin-top:12px; padding:10px 20px; font:inherit; background:var(--ink); color:#fff; border:0; border-radius:8px; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:wait; }
+  #result { margin-top:24px; }
+  .band { display:inline-block; padding:6px 14px; border-radius:999px; color:#fff; font-weight:600; }
+  .Low{background:var(--low)} .Medium{background:var(--med)} .High{background:var(--high)}
+  li { margin:10px 0; } code { background:#e4ecec; padding:1px 5px; border-radius:4px; }
+  .note { font-size:.9rem; color:#456; }
+  .err { color:var(--high); }
+</style>
+</head>
+<body>
+<main>
+  <h1>OfferLens</h1>
+  <p>Paste the text of an internship offer or message. You get a risk band and the red flags behind it.</p>
+  <label for="text">Offer text</label>
+  <textarea id="text" maxlength="20000" placeholder="Paste the offer letter or message here…"></textarea>
+  <button id="go">Check offer</button>
+  <section id="result" aria-live="polite"></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('go').onclick = async () => {
+  const text = $('text').value.trim(), out = $('result');
+  if (text.length < 20) { out.innerHTML = '<p class="err">Please paste at least 20 characters.</p>'; return; }
+  $('go').disabled = true; out.textContent = 'Checking…';
+  try {
+    const r = await fetch('/api/analyze', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text})});
+    if (!r.ok) throw new Error('Server returned ' + r.status);
+    const d = await r.json();
+    const flags = d.red_flags.length
+      ? '<ul>' + d.red_flags.map(f => `<li>${esc(f.message)}<br><code>${esc(f.evidence)}</code></li>`).join('') + '</ul>'
+      : '<p>No red flags matched. That does not mean the offer is genuine.</p>';
+    out.innerHTML = `<h2>Risk: <span class="band ${esc(d.band)}">${esc(d.band)}</span> <small>(${d.score}/100)</small></h2>${flags}<p class="note">${esc(d.disclaimer)}</p>`;
+  } catch (e) { out.innerHTML = `<p class="err">Could not check: ${esc(e.message)}</p>`; }
+  finally { $('go').disabled = false; }
+};
+</script>
+</body>
+</html>
