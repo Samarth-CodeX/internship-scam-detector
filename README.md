@@ -142,3 +142,14 @@ Released under the [MIT License](LICENSE).
 ⭐ Star this repo if you find it useful!
  
 </div>
+---
+
+## ▶️ Run the prototype
+
+```bash
+pip install -r requirements.txt
+uvicorn app.main:app --reload   # open http://127.0.0.1:8000
+pytest
+```
+
+The scorer in `app/scorer.py` is a **placeholder** keyword scorer; its weights and thresholds are guesses.
