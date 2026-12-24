@@ -1,0 +1,2 @@
+id,text,label,source_type,source_ref,channel,language,red_flags,difficulty,split,redaction_checked,labeler,notes
+EX001,"Paste redacted offer text here (wrap in quotes, double any internal quotes)",scam|genuine|unclear,synthetic|public_dataset|student_submitted|public_web,"URL or dataset name + row id, or student submission (consented)",email|whatsapp|telegram|sms|pdf|linkedin|portal|other,en|hinglish|hi|other,FEE|URG|CHAN|EMAIL|NOINT|UNREAL|VAGUE|CERT|DATA|CHECK|GRAM (pipe-separated),easy|medium|hard,unassigned|dev|test|exclude,yes|no,initials,free text
